@@ -23,6 +23,17 @@ comentarios, documentación, commits, issues o pull requests. Es un signo que so
 los novelistas, no se usa en escritura normal. Sustitúyelo siempre por una coma o un punto, lo que
 mejor encaje en cada caso.
 
+## Artefactos de diseño (Design / canvas)
+
+Cómo se organizan los Artifacts de diseño donde se diseñan los cambios de UI (ver "Comportamiento"):
+
+- Un archivo `.dc.html` por pantalla: es la fuente de verdad. Claude Code lo lee, lo cita y lo edita por nombre.
+- No dejar todos los tableros en una sola página sin organizar: agrupar en `pages` de `project/canvas.json`
+  (con `page` en cada tablero) para tener un selector de pantalla.
+- Si el flujo lo justifica, añadir un tablero "Prototipo" interactivo con combos de
+  pantalla / plataforma / estado (estilo Vano), sin sustituir a las pantallas sueltas.
+- Antes de reorganizar, leer `canvas.json` actual y no mover tableros por posición recordada.
+
 ## Flujo de releases (gh)
 
 Válido para cualquier proyecto, no solo los de Expo:

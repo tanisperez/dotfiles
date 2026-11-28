@@ -409,12 +409,25 @@ As in Postino's `.github/workflows/`:
 
 - `cargo test` covers every crate: libraries with fixtures and round trips, HTTP against a local
   `tiny_http` server on `127.0.0.1:0`, UI logic in `state/`. **No test touches the internet.**
-- **Check UI changes in the real app, not only in tests:** run it through XWayland
-  (`WAYLAND_DISPLAY=` empty) and drive it with `xdotool`, clicking and typing through the
-  controls you touched, with screenshots (`spectacle -b -n -a`). Detect the display scale each
-  run (`xdotool mousemove 1000 500; xdotool getmouselocation`). Use isolated `XDG_CONFIG_HOME`
-  and `XDG_STATE_HOME` so tests do not touch the user's settings. Kill only your own instance by
-  PID. Before driving the desktop, check that no other Claude session is doing the same.
+- **Check UI changes in the real app, not only in tests**, in a headless sway, isolated from
+  the desktop: nothing shows on screen and no input reaches the user's session. The app runs as
+  a native Wayland client, the path users take. Helpers in `~/.local/share/wl-test/` (set up on
+  2026-11-24):
+  1. `eval "$(~/.local/share/wl-test/start.sh)"` starts sway on a 1600x1000 virtual output and
+     exports `WAYLAND_DISPLAY=wl-test`, unsets `DISPLAY` and puts `keys` and `ptr` on `PATH`.
+  2. Run the app with isolated `XDG_CONFIG_HOME` and `XDG_STATE_HOME`, so tests do not touch the
+     user's settings, and keep its PID.
+  3. `keys "text" -k Return`, `keys -M ctrl -M shift -k t -m shift -m ctrl` type (wtype; `keys`
+     sends a Shift first, since a client drops the first key after a keymap change).
+  4. `ptr move X Y`, `ptr click [left|right|middle]`, `ptr down`, `ptr up`, `ptr scroll N` drive
+     a virtual pointer kept alive for the whole test (`wl-input`, a small Rust tool in that
+     folder). Absolute output pixels.
+  5. `grim file.png` (whole output) or `grim -g "X,Y WxH" file.png` captures; `-c` adds the
+     cursor.
+  6. Kill only your own instance by PID, then `~/.local/share/wl-test/stop.sh`.
+  Use XWayland and `xdotool` only to check something specific to X11, on a private rootful
+  `Xwayland :N`, never on the user's desktop. Website screenshots are the exception: they are
+  taken on the real desktop with spectacle, as each app's `make screenshots` does.
 - For a refactor that should change nothing visible, compare screenshots of `main` and the
   branch pixel by pixel (`magick compare -metric AE`).
 

@@ -5,7 +5,7 @@ Applies to technical explanations in responses and to all documentation text.
 ## Language
 
 - **Spanish only when talking to the user**: responses and explanations in the conversation.
-- **English everywhere else**: documentation, code comments, commits, issues, pull requests.
+- **English everywhere else**: code, documentation, code comments, commit messages, and GitHub issues and pull requests (title, body and comments). This holds even when the conversation is in Spanish, because these are technical context, read like code or error messages.
 - The rules below apply the same in both languages.
 
 ## Style

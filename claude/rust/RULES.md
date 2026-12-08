@@ -223,7 +223,7 @@ one tag (its README has the API and examples, its
   decisions such as "is this a portable copy". Views only render and forward input.
 - Library crates depend only on `log`, never on the logger.
 
-## 8. Performance (non-negotiable)
+## 8. Performance
 
 - **An idle window does no work.** gpui re-renders the whole window on any `cx.notify()`, so no
   timers, polling or animations that notify while nothing changes. A spinner or any animation

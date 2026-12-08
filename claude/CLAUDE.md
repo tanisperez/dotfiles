@@ -1,18 +1,10 @@
 # CLAUDE.md (Global)
 
-## Idioma
-
-Responde siempre en español, salvo cuando el contexto técnico (código, nombres de variables, mensajes de error) lo requiera en inglés.
-
 ## Comportamiento
 
 Antes de añadir algo nuevo a este archivo CLAUDE.md global, pregúntame primero.
 
 Pedir permiso explícito antes de hacer `git push`. No hacerlo de forma autónoma salvo que el usuario lo indique expresamente en ese momento. `git commit` no requiere confirmación previa.
-
-Los mensajes de commit se escriben siempre en inglés, independientemente del idioma de la conversación — es contexto técnico, como el código o los mensajes de error (ver regla de Idioma).
-
-Las tareas de GitHub (issues y pull requests: título, cuerpo, comentarios) se escriben siempre en inglés, por el mismo motivo — nunca en español, aunque la conversación sea en español.
 
 Al implementar una issue de GitHub que sea compleja (nueva funcionalidad, varios ficheros, cambios de arquitectura — no un fix trivial de una línea), trabajar siempre en una rama nueva, nunca directamente en `main`.
 

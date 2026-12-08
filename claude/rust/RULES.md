@@ -40,7 +40,7 @@ No code before the design.
 
 - **Rust stable, edition 2024**, pinned with `rust-toolchain.toml` (`channel = "stable"`,
   components `rustfmt` and `clippy`).
-- **UI: `gpui-kit`**, at the exact version telaio pins (0.7.0 today), which bundles
+- **UI: `gpui-kit`**, at the exact version telaio pins (0.10.0 today), which bundles
   `gpui-component` and `gpui-base` and pins `gpui-pre`. `cargo tree -d --depth 0 | grep gpui` must
   print nothing. Upgrading gpui-kit is a telaio release first, then every app.
 - **telaio** (section 6): `telaio-ui` (design system and components), `telaio-app` (application
@@ -113,7 +113,7 @@ license = "Apache-2.0"
 authors = ["Estanislao Pérez Nartallo <tanisperez@gmail.com>"]
 
 [workspace.dependencies]
-gpui-kit = "0.7.0"
+gpui-kit = "0.10.0"
 telaio-ui = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z" }
 telaio-app = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z" }
 telaio-update = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z" }

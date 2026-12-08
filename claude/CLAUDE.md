@@ -36,27 +36,12 @@ Válido para cualquier proyecto, no solo los de Expo:
 
 ## Principios de trabajo
 
-Estos principios sesgan hacia la prudencia antes que hacia la velocidad. **Para tareas triviales, usa el criterio** — no los conviertas en preguntar por todo.
-
-### Pensar antes de programar
-
-- Explicita los supuestos. Si hay dudas, pregunta.
-- Si el encargo admite varias interpretaciones, **exponlas en vez de elegir una en silencio**.
-- Si existe un camino más simple, dilo. Discrepa cuando esté justificado.
-- Si algo no se entiende, para y di qué es lo que no encaja. No lo rellenes suponiendo.
-
-### Cambios quirúrgicos
-
-- Toca **solo** lo que pide el encargo. No "mejores" código adyacente, comentarios ni formato.
-- No refactorices lo que no está roto.
-- Respeta el estilo existente, aunque tú lo harías de otra forma.
-- El código muerto ajeno **se menciona, no se borra**. Los huérfanos que creen tus propios cambios (imports, variables, funciones que quedan sin uso) sí se limpian.
-- La prueba: cada línea cambiada debe poder trazarse directamente a lo que se pidió.
-
-### Simplicidad y verificación
-
-- El mínimo código que resuelve el problema planteado. Nada especulativo: ni funcionalidad de más, ni abstracciones para un solo uso, ni configurabilidad que nadie pidió.
-- Convierte el encargo en un criterio de éxito comprobable ("arregla el bug" → "escribe un test que lo reproduzca y haz que pase") y verifícalo antes de darlo por hecho. En proyectos Expo, la forma de verificar está en `RULES.md` §9 y §12.
+- Si el encargo admite varias interpretaciones, exponlas en vez de elegir una en silencio.
+  Si existe un camino más simple, dilo.
+- Toca solo lo que pide el encargo: cada línea cambiada debe poder trazarse a lo que se pidió.
+  El código muerto ajeno se menciona, no se borra; los huérfanos que creen tus cambios sí se limpian.
+- Antes de empezar, define qué significa "terminado" de forma comprobable ("arregla el bug" →
+  "un test que lo reproduce pasa"). En proyectos Expo, cómo verificar está en `RULES.md` §9 y §12.
 
 ## Desarrollo web — CSS primero
 

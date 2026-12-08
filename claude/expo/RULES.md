@@ -449,6 +449,28 @@ eslint-config-expo ~58.0.4. TypeScript unchanged. Node must be 22.13+, 24.3+ or 
 7. **Playwright's Chromium again** (§16's trap): the clean install bumped it, run
    `npx playwright install chromium`.
 
+Seqix (2026-12-07) hit three more:
+
+8. **`expo-iap` 4.x does not build on SDK 58**: the Android library fails on AGP 9 with
+   `Unresolved reference 'BuildConfig'`. `expo install --fix` leaves it alone because it is not an
+   Expo package. Move to `expo-iap` 6.x (ChessCounter already ran it). The app's wrapper needed no
+   change, and a purchase owned on the account still restores. Only a native build shows this.
+9. **`react-test-renderer` must match `react` exactly.** The clean install picked 19.3.1 for it
+   against React 19.3.0 and npm stopped with ERESOLVE. Pin it to the exact React version, no caret.
+10. **`requestIdleCallback` is not everywhere** (item 3): some web browsers (older Safari) and the
+    jest environment lack it. Guard it and fall back to `setTimeout(run, 0)`, returning the
+    matching cancel function:
+    ```ts
+    function afterIdle(run: () => void): () => void {
+        if (typeof requestIdleCallback === 'function') {
+            const id = requestIdleCallback(run);
+            return () => cancelIdleCallback(id);
+        }
+        const id = setTimeout(run, 0);
+        return () => clearTimeout(id);
+    }
+    ```
+
 ### Traps for verifying it
 
 - **Web routes are async by default now**, so a module a tool screen imports no longer loads at

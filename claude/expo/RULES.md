@@ -12,15 +12,16 @@ Otherwise, treat these as binding defaults.
 
 ## 1. Expo SDK & version alignment
 
-- **Pin Expo SDK 54.** SDK 54 has full **Expo Go** parity on iOS and Android, which is how we test
-  on real devices without a custom dev client. Do not bump the SDK without an explicit decision.
+- **Pin Expo SDK 58.** Expo Go ships SDK 58, which is how we test on real devices without a custom
+  dev client. Do not bump the SDK without an explicit decision; the `expo-sdk-upgrade` skill has
+  the procedure.
 - **Add/upgrade dependencies with `npx expo install <pkg>`, never `npm install <pkg>@x`.** `expo
   install` picks the version aligned with the installed SDK. Hand-picking versions is the #1 source
   of native inconsistencies (mismatched `react-native`, `reanimated`, `worklets`, etc.).
 - **Audio: use `expo-audio`, never `expo-av`** (`expo-av` is removed/deprecated).
 - Baseline stack: **React 19** + **React Compiler** (`experiments.reactCompiler: true`),
-  `react-native` 0.81.x, `expo-router` v6. Keep the whole Expo dependency set on the SDK-54 line.
-- **Read the exact versioned docs before writing code:** <https://docs.expo.dev/versions/v54.0.0/>.
+  `react-native` 0.88.x, `expo-router` ~58. Keep the whole Expo dependency set on the SDK-58 line.
+- **Read the exact versioned docs before writing code:** <https://docs.expo.dev/versions/v58.0.0/>.
   Expo changes fast — do not rely on memory of older APIs. This is what each repo's `AGENTS.md` pins.
 
 ## 2. Project structure & tooling

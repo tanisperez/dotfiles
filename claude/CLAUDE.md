@@ -51,6 +51,12 @@ En desarrollo web, el diseño responsivo y los cambios visuales deben hacerse **
 
 La carpeta `~/dev/doc` es el repositorio global de documentación: proyectos, métricas, decisiones y planes de negocio. Empieza por su `README.md`. Consúltalo cuando tengas dudas sobre los proyectos que tenemos, sin pedir permiso. Para añadir o cambiar algo, pídeme permiso primero, salvo que te lo haya pedido yo.
 
+## Configuración de zsh
+
+- `~/.zshrc` es siempre un enlace simbólico a `~/dotfiles/zsh/zshrc`. Nunca lo sustituyas por un fichero normal ni lo edites con herramientas que rompan el enlace (`sed -i`, escribir y renombrar). Edita directamente `~/dotfiles/zsh/zshrc`.
+- Lo que depende de la máquina (rutas de SDKs, herramientas instaladas solo aquí) va en `~/.zshrc.local`, que no se versiona y se carga al final del `zshrc`, antes de SDKMAN.
+- Antes de añadir algo, pregúntame si va en `~/dotfiles/zsh/zshrc` (común a todas las máquinas) o en `~/.zshrc.local` (solo esta).
+
 ## Proyectos de negocio (apps Expo)
 
 El objetivo a medio plazo es crear N aplicaciones con Expo + React Native para monetizarlas como idea de negocio, buscando una fuente de ingresos recurrente, abundante o incluso un pelotazo.

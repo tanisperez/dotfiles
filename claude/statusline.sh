@@ -28,6 +28,8 @@ lines_add=$(echo "$input" | jq -r '.cost.total_lines_added // 0')
 lines_del=$(echo "$input" | jq -r '.cost.total_lines_removed // 0')
 cwd=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // ""')
 tokens=$(echo "$input" | jq -r '(.context_window.current_usage // {}) | ((.input_tokens//0)+(.output_tokens//0)+(.cache_creation_input_tokens//0)+(.cache_read_input_tokens//0))')
+model_id=$(echo "$input" | jq -r '.model.id // ""' | sed 's/\[.*\]$//')
+effort=$(echo "$input" | jq -r '.effort.level // .effort // empty' 2>/dev/null)
 tokens_fmt=$(awk -v t="${tokens:-0}" 'BEGIN{ if(t>=1000) printf "%.1fk", t/1000; else printf "%d", t }')
 
 # ── Git info ──
@@ -85,6 +87,38 @@ cost_part="${YELLOW}$(printf '$%.2f' "$cost")${RESET}"
 # ── Code velocity ──
 velocity="${GREEN}+${lines_add}${RESET} ${RED}-${lines_del}${RESET}"
 
+# ── Effort ──
+# The status line JSON does not carry the effort level, so it is resolved like
+# Claude Code does: env var, then per-model and global settings, with project
+# settings taking precedence over user settings.
+if [ -z "$effort" ]; then
+  effort="${CLAUDE_CODE_EFFORT_LEVEL:-}"
+fi
+if [ -z "$effort" ]; then
+  settings_files=()
+  for f in "$cwd/.claude/settings.local.json" "$cwd/.claude/settings.json" "$HOME/.claude/settings.json"; do
+    [ -f "$f" ] && settings_files+=("$f")
+  done
+  if [ ${#settings_files[@]} -gt 0 ]; then
+    effort=$(jq -rs --arg m "$model_id" '
+      (map(.modelSettings[$m].effortLevel // empty) + map(.effortLevel // empty)) | first // empty
+    ' "${settings_files[@]}" 2>/dev/null)
+  fi
+fi
+
+effort_part=""
+if [ -n "$effort" ]; then
+  case "$effort" in
+    low)    effort_color='\033[38;5;245m' ;;  # gray
+    medium) effort_color='\033[38;5;76m'  ;;  # green
+    high)   effort_color='\033[38;5;220m' ;;  # yellow
+    xhigh)  effort_color='\033[38;5;208m' ;;  # orange
+    max)    effort_color='\033[38;5;196m' ;;  # red
+    *)      effort_color="$DIM" ;;
+  esac
+  effort_part=" ${DIM}(${RESET}${effort_color}${effort}${RESET}${DIM})${RESET}"
+fi
+
 # ── Path (~/..) ──
 dir="$cwd"
 [ "${cwd#$HOME}" != "$cwd" ] && dir="~${cwd#$HOME}"
@@ -95,6 +129,6 @@ out="${CYAN}${dir}${RESET}"
 out="${out:+$out ${DIM}|${RESET} }${ctx_part}"
 out="${out} ${DIM}|${RESET} ${cost_part}"
 out="${out} ${DIM}|${RESET} ${velocity}"
-out="${out} ${DIM}|${RESET} ${LTBLUE}🤖 ${model}${RESET}"
+out="${out} ${DIM}|${RESET} ${LTBLUE}🤖 ${model}${RESET}${effort_part}"
 
 printf '%b' "$out"

@@ -6,7 +6,7 @@ Antes de añadir algo nuevo a este archivo CLAUDE.md global, pregúntame primero
 
 Pedir permiso explícito antes de hacer `git push`. No hacerlo de forma autónoma salvo que el usuario lo indique expresamente en ese momento. `git commit` no requiere confirmación previa.
 
-Al implementar una issue de GitHub que sea compleja (nueva funcionalidad, varios ficheros, cambios de arquitectura — no un fix trivial de una línea), trabajar siempre en una rama nueva, nunca directamente en `main`.
+Al implementar una issue de GitHub que sea compleja (nueva funcionalidad, varios ficheros, cambios de arquitectura, no un fix trivial de una línea), trabajar siempre en una rama nueva, nunca directamente en `main`.
 
 Los cambios de UI se diseñan primero en un Artifact de claude.ai, antes de tocar el código. El usuario edita el diseño en el Artifact y luego pide los cambios; se lee la página del Artifact que toque, nunca una copia local. El enlace del Artifact de cada proyecto se guarda en su memoria o en su `AGENTS.md`.
 
@@ -31,8 +31,19 @@ Cómo se organizan los Artifacts de diseño donde se diseñan los cambios de UI 
 Válido para cualquier proyecto, no solo los de Expo:
 
 - El trabajo de una versión se rastrea con un **milestone de GitHub** (`gh issue list --milestone X.Y.Z`), no con un documento aparte que haya que mantener sincronizado a mano.
-- Los items de trabajo van como **issues** asignadas a ese milestone. Se crean y actualizan de forma autónoma (`gh issue create` / `edit` / `close`) al ir encontrando trabajo — no hace falta pedir permiso cada vez, es parte normal del trabajo, igual que editar código.
-- Al publicar (el tag y el push siguen sujetos a la regla de pedir permiso explícito antes de `git push`, ver "Comportamiento"): crear el tag de la versión, empujarlo, y crear la release en GitHub (`gh release create <tag> --notes-file ...`) enlazada a ese tag, con descripción en **inglés** en Markdown — qué cambia y qué issues del milestone entraron.
+- Los items de trabajo van como **issues** asignadas a ese milestone. Se crean y actualizan de forma autónoma (`gh issue create` / `edit` / `close`) al ir encontrando trabajo, sin pedir permiso cada vez.
+- Al publicar (el tag y el push siguen sujetos a la regla de pedir permiso explícito antes de `git push`, ver "Comportamiento"): crear el tag de la versión, empujarlo, y crear la release en GitHub (`gh release create <tag> --notes-file ...`) enlazada a ese tag, con descripción en **inglés** en Markdown: qué cambia y qué issues del milestone entraron.
+
+## Dependencias y seguridad
+
+En cualquier proyecto, garantizar la seguridad de los usuarios va primero:
+
+- Revisar las dependencias antes de publicar cada versión, y siempre que una sesión lo permita: avisos de seguridad (`npm audit`, `cargo audit` o el equivalente), versiones atrasadas y los avisos publicados de las librerías críticas en su repositorio de GitHub.
+- Mirar primero las que procesan datos ajenos o claves (lectores de ficheros, criptografía, WebView, red). Las fijadas a una versión exacta o copiadas dentro del repositorio no se actualizan solas: compararlas a mano.
+- Un aviso grave o crítico en código que llega al usuario se arregla y se publica cuanto antes, no se deja para el siguiente milestone. Distinguirlo de los que solo afectan a herramientas de desarrollo.
+- Una auditoría en rojo en la CI no se ignora.
+- Tras actualizar, pasar las pruebas del proyecto. Las versiones mayores van en su propio commit o issue.
+- Lo específico de cada proyecto (qué librerías vigilar y cómo) va en su `AGENTS.md`.
 
 ## Principios de trabajo
 
@@ -43,9 +54,9 @@ Válido para cualquier proyecto, no solo los de Expo:
 - Antes de empezar, define qué significa "terminado" de forma comprobable ("arregla el bug" →
   "un test que lo reproduce pasa"). En proyectos Expo, cómo verificar está en `RULES.md` §9 y §12.
 
-## Desarrollo web — CSS primero
+## Desarrollo web: CSS primero
 
-En desarrollo web, el diseño responsivo y los cambios visuales deben hacerse **siempre en CSS** (media queries, flex, grid). Nunca usar JavaScript para detectar el ancho de ventana y cambiar estilos — eso produce flashes de layout durante la hidratación.
+En desarrollo web, el diseño responsivo y los cambios visuales deben hacerse **siempre en CSS** (media queries, flex, grid). Nunca usar JavaScript para detectar el ancho de ventana y cambiar estilos, porque produce flashes de layout durante la hidratación.
 
 ## Repositorio de documentación
 
@@ -59,15 +70,17 @@ La carpeta `~/dev/doc` es el repositorio global de documentación: proyectos, m�
 
 ## Proyectos de negocio (apps Expo)
 
-El objetivo a medio plazo es crear N aplicaciones con Expo + React Native para monetizarlas como idea de negocio, buscando una fuente de ingresos recurrente, abundante o incluso un pelotazo.
+El objetivo a medio plazo es crear N aplicaciones con Expo + React Native para monetizarlas y conseguir una fuente de ingresos recurrente.
 
 Proyectos actuales:
 - `~/dev/seqix`
 - `~/dev/chess-counter`
+- `~/dev/foliato`
+- `~/dev/quieto`
 
-Tienes permiso de lectura total sobre los dos sin pedir permiso, aunque no sean el directorio de trabajo activo.
+Tienes permiso de lectura sobre todo `~/dev` sin preguntar, aunque no sea el directorio de trabajo activo.
 
-Se irán creando nuevos proyectos de este tipo en el futuro. La base de código de los proyectos existentes sirve como punto de partida (boilerplate) para arrancarlos rápido, así que cuando el usuario inicie uno nuevo, considera reutilizar patrones, configuración y estructura ya validados en `seqix`.
+Un proyecto nuevo se arranca reutilizando los patrones, la configuración y la estructura ya validados en `seqix`.
 
 ## Apps de escritorio (Rust + telaio)
 
@@ -78,6 +91,9 @@ Proyectos actuales:
 - `~/dev/vano`: analizador de disco.
 - `~/dev/nastro`: reproductor de música con skins.
 - `~/dev/ted`: editor de texto.
+- `~/dev/horreo`: explorador de archivos (Linux y Windows).
+- `~/dev/latexo`: monitor del sistema (Linux y Windows).
+- `~/dev/terminal`: emulador de terminal (`tterm`).
 - `~/dev/telaio`: el crate compartido y su galería de componentes.
 
 Las reglas comunes están en `~/.claude/rust/RULES.md`, y el `AGENTS.md` de cada app las importa. Antes de escribir código de una app nueva, se diseña en un Artifact partiendo del sistema de diseño de telaio, y se arranca copiando el esqueleto de Postino (ver la sección 18 de esas reglas).

@@ -9,7 +9,7 @@ Eres un agente de scaffolding para proyectos Expo + React Native. Creas ficheros
 
 ## Proceso
 
-1. Lee el `AGENTS.md` del proyecto (o `CLAUDE.md` si aún no se ha migrado) para entender la estructura específica y las convenciones del app.
+1. Lee el `AGENTS.md` del proyecto para entender la estructura específica y las convenciones del app.
 2. Localiza un fichero existente del mismo tipo (screen, component, hook, constant) que sirva como referencia directa.
 3. Crea el fichero nuevo replicando el patrón: imports, estructura, tipos, exports.
 4. Actualiza los ficheros de registro que corresponda (e.g., `i18n/translations.ts` si el nuevo componente necesita strings, rutas en `app/_layout.tsx` si es una pantalla nueva).

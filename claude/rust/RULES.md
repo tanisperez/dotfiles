@@ -1,14 +1,12 @@
 # Rust desktop apps (gpui-kit + telaio): shared working rules
 
-Single source of truth for how we build **every** native desktop app in this workspace: Postino
-(`~/dev/postino`), Vano (`~/dev/vano`), Nastro (`~/dev/nastro`), ted (`~/dev/ted`, a text editor)
-and every future one. Each app's
-`AGENTS.md` imports this file with `@~/.claude/rust/RULES.md`, so it only needs to describe what is
-unique to that app (its domain, its crates, its decisions).
+Single source of truth for how we build **every** native desktop app in this workspace. Each app's
+`AGENTS.md` imports this file with `@~/.claude/rust/RULES.md`, so it only describes what is unique
+to that app (its domain, its crates, its decisions), and wins where the two differ. Section numbers
+are cited from the apps' docs: never renumber them.
 
 **Postino is the reference implementation.** When this file says "as in Postino", copy the file
-or the pattern from `~/dev/postino` and rename. When an app has a good reason to differ, its own
-`AGENTS.md` says so and wins.
+or the pattern from `~/dev/postino` and rename.
 
 These apps are unrelated to the Expo mobile apps (`~/.claude/expo/RULES.md`). Do not mix the two
 sets of conventions.
@@ -40,11 +38,10 @@ No code before the design.
 
 - **Rust stable, edition 2024**, pinned with `rust-toolchain.toml` (`channel = "stable"`,
   components `rustfmt` and `clippy`).
-- **UI: `gpui-kit`**, at the exact version telaio pins (0.10.0 today), which bundles
+- **UI: `gpui-kit`**, at the exact version telaio's `Cargo.toml` pins, which bundles
   `gpui-component` and `gpui-base` and pins `gpui-pre`. `cargo tree -d --depth 0 | grep gpui` must
   print nothing. Upgrading gpui-kit is a telaio release first, then every app.
-- **telaio** (section 6): `telaio-ui` (design system and components), `telaio-app` (application
-  shell) and `telaio-update` (in-app updater), git dependencies pinned to one tag.
+- **telaio** (section 6): git dependencies, all pinned to one tag.
 - **HTTP: `ureq` 3** (blocking, rustls) on gpui's background executor. **No async runtime**, no
   `tokio`.
 - **Translations: `rust-i18n` 4** (gpui-component already ships it); language detection comes
@@ -113,9 +110,9 @@ license = "Apache-2.0"
 authors = ["Estanislao Pérez Nartallo <tanisperez@gmail.com>"]
 
 [workspace.dependencies]
-gpui-kit = "0.10.0"
+gpui-kit = "X.Y.Z"         # the version telaio pins
 telaio-ui = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z" }
-telaio-app = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z" }
+telaio-app = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z", features = ["update"] }
 telaio-update = { git = "https://github.com/tanisperez/telaio", tag = "vX.Y.Z" }
 # every other dependency here once; crates use `dep = { workspace = true }`
 
@@ -125,7 +122,7 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.lints.rust]
-unsafe_code = "forbid"     # the one unsafe call apps needed (AttachConsole) lives in telaio-app
+unsafe_code = "forbid"     # the unsafe Windows calls apps need live in telaio-app
 
 [profile.release]
 lto = "fat"                # 8% smaller binary than thin, same speed (Postino #34)
@@ -168,21 +165,22 @@ subdirectory of `target/`, never in `/tmp` (a RAM tmpfs): a full gpui build take
 
 ## 6. telaio
 
-telaio (`~/dev/telaio`, <https://github.com/tanisperez/telaio>) is the kit every app is built on,
-one repository with four library crates and a gallery, released together with one version and
-one tag (its README has the API and examples, its
-`AGENTS.md` the rules for changing it):
+telaio (`~/dev/telaio`, <https://github.com/tanisperez/telaio>) is the kit every app is built on:
+library crates and a gallery, released together with one version and one tag. Its README has the API
+and examples, its `AGENTS.md` the rules for changing it.
 
 - `telaio-ui`: palette tokens, the gpui-kit theme builder, shared metrics, the Geist fonts and
   the standard components.
 - `telaio-app`: the application shell. One `AppIdentity` const (name, slug, app id, version,
   env prefix, repository) configures logging, the command line pieces, language detection,
-  number formatting, the config folder, the window bootstrap and the About header.
+  number formatting, the config folder, the window bootstrap, the About header, What's new and
+  the window side of the updater.
 - `telaio-update`: the in-app updater, configured by one `UpdaterConfig` const (section 15).
-- `telaio-git`: the git client (it drives the `git` executable, no gpui), extracted from
-  Postino and shared with ted: detection (including the git of WSL from Windows through
-  `detect_for`), status, staging, diffs, commit, sync, branches, stash, log and the commit graph.
-  App rules (Postino's secret files, the automatic stash prefix) stay in the app.
+- `telaio-git`: the git client (it drives the `git` executable, no gpui). `telaio-git-ui`: the
+  Git panel, history, branch menu and settings page on top of it. App rules (Postino's secret
+  files, the automatic stash prefix) stay in the app.
+- `telaio-editor`: the text editor, on `telaio-text` (buffer, undo) and `telaio-syntax` (language
+  detection, highlighting), both without gpui. `telaio-diff`: the side by side comparer.
 - `telaio-gallery`: the components gallery binary (`make gallery`), not a dependency.
 
 - **Startup:** `telaio_app::window::application()` (gpui-kit with `AllAssets`; without it every
@@ -203,8 +201,24 @@ one tag (its README has the API and examples, its
   telaio.
 - **Strings of telaio's crates** come from their own locales and follow the app's
   `rust_i18n::set_locale`.
-- **Shared code goes to telaio, never to a copy.** If two apps would need the same code (a
-  component, a token, shell or updater logic), it belongs in telaio.
+- **Shared code goes to telaio, never to a copy.** Anything another app could use belongs in
+  telaio, even while only one app uses it: gpui components and their behavior (splitters, lists,
+  dialogs, editors), styles and tokens, and features such as the git client and the diff, the
+  updater or the shell. Decide it when the code is first written, not when a second app asks: an
+  app module that wraps a gpui-kit component or holds generic UI behavior is a sign it is in the
+  wrong place. Only domain code stays in the app.
+- **Look in telaio first.** Before writing anything that is not domain code (a view, a dialog, a
+  piece of state, a git or file feature), check whether telaio, or another app, already has it.
+  If another app has it, move it to telaio and use it from both, instead of writing a second
+  copy. If an app holds a copy of something telaio has, replacing it is part of the next change
+  that touches it.
+- **Shape of a shared feature:** plain state with its tests (no gpui), one gpui entity per view
+  that emits events, and a small host trait for what only the app knows (open a tab, go to
+  Settings, show a notification). Never `impl AppView` blocks: they tie the feature to one app.
+  `telaio-git-ui` (`GitModel`, `GitHost`) is the model.
+- **No telaio debt:** every release of an app builds against the latest telaio tag. Moving to it
+  is the first issue of the app's milestone, and it removes the local copies the new tag makes
+  unnecessary (palettes, syntax colors, components).
 - **Changing telaio and an app together:** a `[patch."https://github.com/tanisperez/telaio"]`
   entry pointing each telaio crate at `../telaio/crates/<crate>` in the app's root `Cargo.toml`.
   **Never commit it.** Then release telaio (milestone closed, version bump, CI green, tag, GitHub
@@ -250,7 +264,7 @@ one tag (its README has the API and examples, its
 - `rust_i18n::i18n!("locales", fallback = "en")` in `main.rs`; strings with `t!("area.key")`.
   `telaio_app::language` (`Language`, `LanguageChoice`, `resolve`, `apply`) detects the OS
   language, overridable by a `language` setting (`auto` by default). The app's `state/locale.rs`
-  keeps only its `plural` helper and the tests of its own locale files.
+  keeps only a `plural` wrapper over `telaio_app::plural!` and the tests of its own locale files.
 - `locales/*.yml`, `_version: 2`, one entry per key with `en`, `es`, `gl` and `it` together, one
   file per area (`common`, `settings`, ...) so parallel work never edits the same file. Keys
   dotted, area first, lowercase snake case. Shared strings under `common.`. Plurals are two keys,
@@ -294,15 +308,15 @@ reach it too. `init(&IDENTITY, level)` at the very start of `main`, after readin
 ## 12. Command line and debug hooks
 
 - The command line is the app's own **`<app>-cli` crate** (no gpui), as Postino's `postino-cli`:
-  `main` calls `<app>_cli::run_if_cli(first_arg)` first and opens the window only when it returns
-  `None`. Commands print and exit **without opening a window**, in the same binary. Adding a
-  command is a module (parse, run, help text, tests) registered in one place; move to `clap`
-  with the first real subcommand.
+  `main` calls `<app>_cli::run_if_cli(&args)` first and opens the window only when it returns
+  `None`. Commands print and exit **without opening a window**, in the same binary. Use `clap`
+  from the first real subcommand on, as in Postino and Vano.
 - Every app has `-h`/`--help` and `-V`/`--version`. The shared pieces come from
   `telaio_app::cli`: the `<App> X.Y.Z` line, the help header and footer with a link to the
-  command line docs, the exit codes, and on Windows (a GUI subsystem binary) the console attach.
-  English only.
-- A path argument opens it (file association, section 16). macOS delivers "open with" through
+  command line docs and the exit codes. English only. On Windows the app is a **console subsystem**
+  binary, so shells wait for it and pipes work: `consoleAllocationPolicy` is `detached` in the
+  manifest and `main` calls `detach_from_console` before opening the window.
+- A path argument opens it (file association, section 15). macOS delivers "open with" through
   Apple Events: hook `cx.on_open_urls` too.
 - **Debug hooks**, read once at startup and ignored when unset or invalid: `<APP>_OPEN=<state>`
   starts in a given screen (`settings`, `settings-about`, `components`, ...), `<APP>_LOG=<level>`.
@@ -350,8 +364,9 @@ reach it too. `init(&IDENTITY, level)` at the very start of `main`, after readin
 - **Release steps** (Postino's `docs/releasing.md`): every milestone issue closed and the checks
   green on `main`; set the release version (drop `-dev`) and commit; tag and push (ask before
   pushing); create the
-  release as a **draft** with English Markdown notes (`gh release create vX.Y.Z --draft
-  --verify-tag --notes-file notes.md`); the `Release` workflow uploads the assets and publishes
+  release as a **draft** with its notes, `release-notes/X.Y.Z.md` in English, which the binary also
+  embeds for the What's new tab (`gh release create vX.Y.Z --draft --verify-tag --notes-file
+  release-notes/X.Y.Z.md`); the `Release` workflow uploads the assets and publishes
   the draft only when everything is there; for a stable release, run the `Website` workflow by
   hand to rebuild the package repositories; finally bump the version to the next `X.Y.Z-dev` and
   commit, so the builds of the next milestone are marked from the start.
@@ -369,24 +384,30 @@ Targets: Linux x86_64 (built on Ubuntu 22.04 for glibc 2.35), Windows x86_64, ma
 | `<App>-X.Y.Z-windows-x86_64-portable.zip` | the same exe, nothing to install |
 | `latest.json`, `SHA256SUMS` | updater manifest, checksums |
 
+Some apps add an AppImage or an Arch package, others ship fewer: each app's `docs/releasing.md` has
+its list.
+
 - **Linux channels:** AUR `<app>-bin`, signed APT and DNF repositories on the website (GitHub
-  Pages deployed from Actions, no `gh-pages` branch, one GPG key), direct downloads. Updates come
-  from the package manager.
+  Pages deployed from Actions, no `gh-pages` branch, one GPG key), direct downloads and `install.sh`.
+  Packages update through the package manager, a copy installed by `install.sh` updates in-app.
 - **macOS and Windows:** direct downloads (Homebrew tap and winget later), updates in-app.
 - **Desktop integration:** `.desktop` file and MIME XML on Linux, `Info.plist` document types on
   macOS, `HKCU` file association on Windows. Icons from one SVG master in `packaging/icons/`.
-- **Updater** (`telaio-update`, tested against a local `tiny_http` server; the app keeps a
-  `const UPDATER: UpdaterConfig`, the gate and its restart confirmation in `state/update.rs`,
-  and the UI in `views/update.rs`):
-  - compiled in only with `<APP>_UPDATER=github` at build time (`option_env!`), set on the macOS
-    app and the Windows builds; otherwise the feature and its setting do not exist;
-  - one check 10 s after startup, no timer, no polling; a manual "Check for updates" command;
+- **Updater** (`telaio-update` for the logic, `telaio_app::update` for the window side; the app keeps
+  its `UpdaterConfig`, its `UpdaterSetup` and the restart confirmation in `state/update.rs`, and
+  the glue in `views/update.rs`):
+  - compiled in only with `<APP>_UPDATER=github` at build time (`option_env!`), set by the release
+    workflow; otherwise the feature and its setting do not exist;
+  - one check 10 s after startup, then one a day while the window stays open and nothing was
+    found; a manual "Check for updates" command;
   - `GET .../releases/latest/download/latest.json`, compared with `semver`; no API, no token;
   - TLS through the OS certificate store (`ureq` platform verifier), for corporate proxies;
   - downloads in the background, verifies the SHA-256, then offers "Update ready, restart";
     nothing installs without a click; unsaved work goes through the normal quit prompt;
   - a portable Windows copy (no `unins000.exe` next to the exe) never downloads or runs the
-    installer: it offers to open the release page.
+    installer: it offers to open the release page;
+  - on Linux, only an `install.sh` copy in a prefix the user can write installs updates; a tarball
+    unpacked by hand or an AppImage only announces them, and a package managed copy shows nothing.
 - **Unsigned for now** (Gatekeeper and SmartScreen warnings on first install). Signing and
   notarization are documented as later steps in Postino's `docs/releasing.md`.
 
@@ -401,7 +422,7 @@ As in Postino's `.github/workflows/`:
   AUR).
 - `website.yml`: builds the site and the user docs, rebuilds the APT and DNF repos, deploys
   Pages. On pushes to `main` that touch `site/`, and by hand after a release.
-- `stats.yml`: daily, saves traffic and download counts to an orphan `stats` branch.
+- `stats.yml` (Postino and Vano): daily, saves traffic and download counts to an orphan `stats` branch.
 - Secrets, created as each channel is set up: `AUR_SSH_KEY`, `GPG_PRIVATE_KEY`,
   `GPG_PASSPHRASE`, `STATS_TOKEN` (later `HOMEBREW_TAP_TOKEN`, `WINGET_TOKEN`).
 
@@ -411,8 +432,7 @@ As in Postino's `.github/workflows/`:
   `tiny_http` server on `127.0.0.1:0`, UI logic in `state/`. **No test touches the internet.**
 - **Check UI changes in the real app, not only in tests**, in a headless sway, isolated from
   the desktop: nothing shows on screen and no input reaches the user's session. The app runs as
-  a native Wayland client, the path users take. Helpers in `~/.local/share/wl-test/` (set up on
-  2026-11-24):
+  a native Wayland client, the path users take. Helpers in `~/.local/share/wl-test/`:
   1. `eval "$(~/.local/share/wl-test/start.sh)"` starts sway on a 1600x1000 virtual output and
      exports `WAYLAND_DISPLAY=wl-test`, unsets `DISPLAY` and puts `keys` and `ptr` on `PATH`.
   2. Run the app with isolated `XDG_CONFIG_HOME` and `XDG_STATE_HOME`, so tests do not touch the
@@ -426,8 +446,9 @@ As in Postino's `.github/workflows/`:
      cursor.
   6. Kill only your own instance by PID, then `~/.local/share/wl-test/stop.sh`.
   Use XWayland and `xdotool` only to check something specific to X11, on a private rootful
-  `Xwayland :N`, never on the user's desktop. Website screenshots are the exception: they are
-  taken on the real desktop with spectacle, as each app's `make screenshots` does.
+  `Xwayland :N`, never on the user's desktop. `make screenshots` uses the same headless
+  sway in the newer apps (tterm's `site/screenshots/capture.sh` is the model); in Postino, Vano and
+  Nastro it still captures the real desktop with spectacle.
 - For a refactor that should change nothing visible, compare screenshots of `main` and the
   branch pixel by pixel (`magick compare -metric AE`).
 
@@ -446,8 +467,7 @@ As in Postino's `.github/workflows/`:
 
 ## 19. Scrolling and interaction states (every app and telaio)
 
-Gaps found in Postino, Vano and ted (2026-11-04). Both rules apply to every view and every telaio
-component, old code included.
+Both rules apply to every view and every telaio component, old code included.
 
 - **Nothing is ever cut off.** In gpui a box whose content outgrows it just clips, with no
   scrollbar and no way to reach the rest. Every region whose content can outgrow it scrolls:
@@ -468,5 +488,5 @@ component, old code included.
   current milestone, and fix it in its own commit (in telaio when it is a telaio component), not
   silently mixed into the task's diff.
 - **Check it in the app** (section 17): hover each control you touched and hold the mouse button
-  down on it (`xdotool mousedown`, screenshot, `mouseup`) to see both states; shrink the window
+  down on it (`ptr down`, `grim`, `ptr up`) to see both states; shrink the window
   to see the scrollbars.

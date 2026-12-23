@@ -1,28 +1,24 @@
-# Expo + React Native — Shared Working Rules
+# Expo + React Native: Shared Working Rules
 
-Single source of truth for how we build **every** Expo + React Native app in this workspace
-(`~/dev/seqix` and every future app). Each project's `AGENTS.md` (or `CLAUDE.md` in projects not yet
-migrated) imports this file with `@~/.claude/expo/RULES.md`, so app-specific files only need to describe
-what is unique to that app — everything general lives here.
-
-**When a rule below is genuinely app-specific in practice, the app's own `AGENTS.md` (or `CLAUDE.md`) overrides it.**
-Otherwise, treat these as binding defaults.
+Single source of truth for how we build **every** Expo + React Native app in this workspace.
+Each app imports this file with `@~/.claude/expo/RULES.md`, so its `AGENTS.md` only describes what is
+unique to that app, and wins where the two differ. Section numbers are cited from the apps' code and
+docs: never renumber them.
 
 ---
 
 ## 1. Expo SDK & version alignment
 
 - **Pin Expo SDK 58.** Expo Go ships SDK 58, which is how we test on real devices without a custom
-  dev client. Do not bump the SDK without an explicit decision; the `expo-sdk-upgrade` skill has
-  the procedure.
+  dev client. Do not bump the SDK without an explicit decision.
 - **Add/upgrade dependencies with `npx expo install <pkg>`, never `npm install <pkg>@x`.** `expo
-  install` picks the version aligned with the installed SDK. Hand-picking versions is the #1 source
-  of native inconsistencies (mismatched `react-native`, `reanimated`, `worklets`, etc.).
-- **Audio: use `expo-audio`, never `expo-av`** (`expo-av` is removed/deprecated).
+  install` picks the version aligned with the installed SDK. Hand-picked versions cause native
+  mismatches (`react-native`, `reanimated`, `worklets`).
+- **Audio: use `expo-audio`, never `expo-av`** (removed from the SDK).
 - Baseline stack: **React 19** + **React Compiler** (`experiments.reactCompiler: true`),
   `react-native` 0.88.x, `expo-router` ~58. Keep the whole Expo dependency set on the SDK-58 line.
 - **Read the exact versioned docs before writing code:** <https://docs.expo.dev/versions/v58.0.0/>.
-  Expo changes fast — do not rely on memory of older APIs. This is what each repo's `AGENTS.md` pins.
+  Expo changes fast: do not rely on memory of older APIs.
 
 ## 2. Project structure & tooling
 
@@ -52,26 +48,26 @@ src/
 
 We **always** build multi-device apps. Priority order when designing: **mobile app first → mobile
 web → desktop / large screens.** But the goal is a **100% responsive** app that adapts to
-everything, driven by `@media` queries — not separate layouts.
+everything, driven by `@media` queries, not separate layouts.
 
 - **On web, all responsive rules are real CSS `@media` in `src/app/+html.tsx`**, targeting `#id`
   selectors. Give the element an `id` prop (RNW maps it to the HTML `id`), then style `#id` in the
-  `<style>` block. `#id` has specificity 100, beating RNW's generated class rules (010) — no
-  `!important` needed — and it's injected before any JS runs, so **zero layout flash**.
+  `<style>` block. `#id` has specificity 100, beating RNW's generated class rules (010) with no
+  `!important` needed, and it's injected before any JS runs, so **zero layout flash**.
 - **Never use JavaScript to detect window width and switch styles on web.** That causes hydration
-  flashes. RNW 0.21 **silently ignores `@media` inside `StyleSheet.create`** — don't put it there.
-- **Never apply inline styles on web for properties CSS handles** — inline styles have specificity
+  flashes. RNW 0.21 **silently ignores `@media` inside `StyleSheet.create`**: don't put it there.
+- **Never apply inline styles on web for properties CSS handles**: inline styles have specificity
   1000 and override the CSS. Guard native-only inline styles with `Platform.OS !== 'web'`.
 - **Native** (iOS/Android) has no CSS layer. Use `useWindowDimensions()` + an `isTablet` flag when a
   breakpoint is needed; keep it `false` on web so it never competes with CSS:
   ```ts
-  // Always false on web — CSS in +html.tsx handles responsive sizing there.
+  // Always false on web: CSS in +html.tsx handles responsive sizing there.
   const isTablet = Platform.OS !== 'web' && width >= 600;
   ```
   `width >= 600` covers iPad Mini 6 (744pt) and excludes large phones (430pt).
 - **Never hard-code pixel sizes.** Prefer flexbox + percentages + `aspectRatio`, which resolve
   identically at static-prerender, hydration, and on native (`web.output: "static"` prerenders HTML
-  in Node where `window` is absent — JS-computed pixel sizes bake a wrong value and then jump).
+  in Node where `window` is absent, so JS-computed pixel sizes bake a wrong value and then jump).
 
 ## 4. Safe areas (every screen)
 
@@ -86,7 +82,7 @@ everything, driven by `@media` queries — not separate layouts.
 - Read `useSafeAreaInsets()` and add the relevant inset to padding, gated behind
   `Platform.OS !== 'web'` (insets are zero on web, where CSS handles spacing). `expo-router/entry`
   already wraps the app in a `SafeAreaProvider`.
-- This is **not** a violation of "no JS-computed sizing" — clearing the status bar / Dynamic Island
+- This is **not** a violation of "no JS-computed sizing": clearing the status bar / Dynamic Island
   / notch is an OS-level device-chrome measurement with no CSS/`@media` equivalent on native.
 - **Inside a `presentation: 'modal'` screen, do NOT add `insets.top` blindly.** iOS presents the
   modal as a *page sheet* whose card already starts **below** the status bar, yet
@@ -97,7 +93,7 @@ everything, driven by `@media` queries — not separate layouts.
   paddingTop: (Platform.OS === 'android' ? insets.top : 0) + BASE
   ```
   `insets.bottom` **is** legitimate on both platforms inside the sheet (home indicator), so keep it.
-- **The inset IS the margin — don't stack a decorative constant on top of it.** `insets.top`
+- **The inset IS the margin: don't stack a decorative constant on top of it.** `insets.top`
   already measures the status bar / notch / Dynamic Island. Adding another 24–36px on top leaves
   the first element floating far below the device chrome; it reads as a layout mistake, not as
   breathing room. Add at most ~8px, and only when the element needs to clear a neighbouring
@@ -111,14 +107,12 @@ everything, driven by `@media` queries — not separate layouts.
   `expo-localization`), so changing the language re-renders the UI. `getStrings(lang)` is the pure
   variant for tests and non-React code. `src/i18n/index.ts` also exports `LANGUAGES` (the picker
   list) and a default static `t`.
-- **Always use `useStrings()` in components** — the static `t` won't react to a language change.
-- **Keep the language table in the app's `AGENTS.md` (or `CLAUDE.md`) and `README.md` in sync** whenever you add or
+- **Always use `useStrings()` in components**: the static `t` won't react to a language change.
+- **Keep the language table in the app's `AGENTS.md` and `README.md` in sync** whenever you add or
   remove a language (one entry in `translations.ts`, one in `LANGUAGES`, update both tables).
-- **Declare `CFBundleLocalizations` en `app.json → ios.infoPlist`** con todos los códigos de idioma
-  soportados. El App Store lee los idiomas del bundle nativo (carpetas `.lproj`), no del código JS.
-  Como la i18n es puramente JS, sin `CFBundleLocalizations` la sección "Idiomas" del App Store solo
-  muestra `en` aunque la app soporte 9 lenguas. Actualiza este array cada vez que añadas o elimines
-  un idioma:
+- **Declare `CFBundleLocalizations` in `app.json → ios.infoPlist`** with every supported language
+  code, and update it with the language table. The App Store reads the languages from the native
+  bundle, not from the JS i18n, so without it the listing only shows `en`:
   ```json
   "infoPlist": {
       "CFBundleLocalizations": ["es", "en", "fr", "de", "pt", "ja", "zh", "ko", "ru"]
@@ -131,9 +125,9 @@ everything, driven by `@media` queries — not separate layouts.
   (requires `rsvg-convert`). One SVG source produces every size the platforms need:
   - `icon.svg` → iOS `icon.png` (1024) + `favicon.png` (64)
   - Android adaptive: `icon-android-foreground.svg` / `-background.svg` / `-monochrome.svg` (1024)
-  - `splash-icon.png` (512) — transparent, composites over `expo-splash-screen`'s `backgroundColor`
+  - `splash-icon.png` (512): transparent, composites over `expo-splash-screen`'s `backgroundColor`
 - Any generated per-platform asset (icons, splash, etc.) should be regenerable from an SVG source
-  via a Makefile target — never hand-edit the PNGs.
+  via a Makefile target. Never hand-edit the PNGs.
 - **Web gotcha:** `@expo/vector-icons` fonts must be injected as `@font-face` in `+html.tsx`
   (pointing at fonts under `public/`). Without the static injection, iOS/Safari renders empty boxes
   because `expo-font`'s runtime injection lands too late.
@@ -141,17 +135,17 @@ everything, driven by `@media` queries — not separate layouts.
 ## 7. Buttons & interactivity
 
 - **Every button/pressable has both an `onPress`/onClick handler and a `:hover` effect on web**,
-  because on web a control without hover feedback does not read as clickable. Add an `:active` (pressed) state too. A button that does nothing on
-  hover (web) or has no press handler is a bug, not a style choice — treat it as incomplete.
+  because on web a control without hover feedback does not read as clickable. Add an `:active`
+  (pressed) state too. A button without them is incomplete.
 - Hover/active styling is web-only CSS in `+html.tsx` on the button's `#id` (applied before JS →
   no flash). Native gets its press feedback from the `Pressable`/touchable itself.
 - **Native-first form controls, themed web fallback.** For interactive controls (selects, pickers,
-  date/time inputs…), prefer the **platform-native control on iOS/Android** — it inherits the OS
-  affordances, wheels/sheets, accessibility and dark mode for free — and use the **native web
+  date/time inputs…), prefer the **platform-native control on iOS/Android**, which inherits the OS
+  affordances, wheels/sheets, accessibility and dark mode for free, and use the **native web
   control (`<select>`, `<input>`) styled with CSS** on web (RNW can't reach a form control's chrome
   via style props, so theme it via `#id` in `+html.tsx`). **Don't hand-roll a cross-platform widget
   out of `Pressable`s** to fake one control everywhere: it drifts from each platform's conventions
-  and loses native behaviour. Pattern: `LanguagePicker` (seqix) — web `<select>` (`#lang-select`
+  and loses native behaviour. Pattern: `LanguagePicker` (seqix): web `<select>` (`#lang-select`
   CSS), Android inline dropdown, iOS row → bottom-sheet wheel. Same idea as the `.web.ts` split in
   §2: one component, per-platform implementation.
 
@@ -162,7 +156,7 @@ everything, driven by `@media` queries — not separate layouts.
   [*]
   indent_style = space
   indent_size = 4
-  line_ending = lf
+  end_of_line = lf
   charset = utf-8
   trim_trailing_whitespace = true
   insert_final_newline = true
@@ -191,18 +185,17 @@ everything, driven by `@media` queries — not separate layouts.
 
 ## 10. Makefile (single entry point for every action)
 
-Every app action is a Makefile target — this is the interface, not raw `npm`/`npx`. Standard set:
+Every app action is a Makefile target: this is the interface, not raw `npm`/`npx`. Standard set:
 
 | Target | Purpose |
 |---|---|
 | `install` | `npm install` + `npx playwright install chromium` |
 | `run` / `web` | Start the web app |
-| `android` / `ios` | Start on emulator / simulator |
 | `android-device` | Build a standalone release-signed APK + install on a USB device |
 | `lint` / `lint-fix` | ESLint (+ auto-fix) |
 | `format` | Prettier over `src/` and `scripts/` |
 | `test` / `test-coverage` | Jest (+ coverage) |
-| `build` | Export static web build |
+| `build` | Export static web build (apps with a web target) |
 | `build-android` / `build-ios` | Release AAB locally / EAS iOS build + submit |
 | `icon` / `sounds` | Regenerate assets from source |
 | `screenshots` | Visual-QA sweep (see §11) |
@@ -217,7 +210,7 @@ Every app action is a Makefile target — this is the interface, not raw `npm`/`
 `make screenshots` boots the web build and drives headless Chromium (Playwright) through the app at
 every device size, writing PNGs under `screenshots/<device>/`. It starts/stops its own dev server.
 
-**Canonical device matrix (13)** — keep this list in every app's `scripts/screenshot-devices.js`:
+**Canonical device matrix (13)**, the same in every app's `scripts/screenshot-devices.js`:
 
 | Slug | Device | Viewport |
 |---|---|---|
@@ -239,7 +232,7 @@ The sweep should cover every functional screen/scenario of the app across all 13
 
 ## 12. Heavy-targets policy
 
-**Never run heavy Makefile goals on your own initiative** — only when the user explicitly asks for
+**Never run heavy Makefile goals on your own initiative**, only when the user explicitly asks for
 it in that turn:
 
 - `screenshots` (minutes-long, regenerates hundreds of PNGs, needs the dev server port free)
@@ -253,54 +246,45 @@ it in that turn:
 
 - **Keep `README.md` in sync** whenever a change affects how a developer builds, runs, tests, or
   ships the app (a new Makefile target, a new required local tool, a language-table change, a change
-  to what `make screenshots` covers). Not every commit — but anything on that scale.
-- End commit messages with the `Co-Authored-By: Claude ...` trailer.
+  to what `make screenshots` covers).
 
-## 14. Store listing text — never mention the sibling platform
+## 14. Store listing text: never mention the sibling platform
 
 - **Never write "available on Android/iOS" (or any reference to the other platform) inside any
   App Store Connect field** (`description`, `whats_new`/release notes, `subtitle`, `keywords`).
-  This happened for real on Foliato 1.0.0: the ASO doc's `full_description` ended with a sentence
-  like "disponible en Android e iOS" / "available on Android and iOS", written once to feed both
-  App Store Connect and Google Play Console — pasting it verbatim into the iOS listing got that
-  version rejected.
-- Even split across the two per-store files §15 describes, when drafting the "available in N
-  languages, light/dark mode, …" style closing sentence, keep it **platform-agnostic** — drop the
-  "on Android and iOS" clause entirely rather than writing one sentence for both stores. Play
-  doesn't reject for mentioning iOS, but keeping the copy identical across stores avoids
-  re-introducing the Apple-unsafe version later.
-- Applies to every future app in this workspace, not just Foliato — check any store-listing doc
-  for this pattern before submitting a new app's first listing or an update.
+  Apple rejects the version for it (Foliato 1.0.0).
+- Keep the Google Play copy platform-agnostic too. Play does not reject it, but the texts get
+  copied from one store to the other.
+- Check the store-listing docs for this before submitting a first listing or an update.
 
-## 15. Store listing docs — one file per store, not one shared file
+## 15. Store listing docs: one file per store, not one shared file
 
 - Keep ASO copy in **two separate files**, `doc/store-listing-app-store.md` and
-  `doc/store-listing-google-play.md`, instead of a single combined doc. Each file holds only the
-  fields that console actually has (App Store's `keywords`/`subtitle`/`promotional_text` don't
-  exist in Play; Play's `short_description`/`full_description` aren't App Store fields), in that
-  console's own field order, so copying a field into App Store Connect or Play Console is a direct
-  copy-paste from the matching file with no risk of grabbing the wrong store's text or a field
-  that store doesn't have.
-- Originated on Foliato at the 1.1.0 listing update (splitting what had been a single
-  `doc/store-listing.md`) — apply the same split to every app in this workspace, including new
-  ones started from this boilerplate.
-- Shared material that isn't a per-field copy block (the "where does each field go" operational
-  notes, the keyword research writeup, the §14 platform-mention rule above) can stay in whichever
-  of the two files makes more sense, or get its own third doc, per app's judgment — the two-file
-  split is about the copy-paste blocks, not a ban on any shared prose.
+  `doc/store-listing-google-play.md`. Each file holds only the fields that console has, in that
+  console's own order, so every field is a direct copy-paste with no risk of taking the other
+  store's text.
+- Shared material that is not a field to paste (operational notes, keyword research) goes in
+  either file or in a third doc.
 
 ## 16. SDK 58 code gotchas
-
-Details and the upgrade procedure are in the `expo-sdk-upgrade` skill. These affect everyday
-code, not only upgrades:
 
 - A custom `+html.tsx` must render the nodes and attributes from `useServerDocumentContext()`.
   Without them the page is prerendered with no script and never hydrates, silently.
 - `InteractionManager` is gone. Use `requestIdleCallback`, guarded with a `setTimeout(run, 0)`
   fallback, because older Safari and jest lack it.
 - `File.write()` is async; `writeSync()` keeps the old behavior.
+- Type refs to host components as `useRef<ComponentRef<typeof View>>(null)`: with `useRef<View>`,
+  `measure()` and `scrollTo()` do not type-check.
 - A package with an `import`/`require` exports map can be bundled twice (ES and CJS), and
   `instanceof` then fails across the copies. Pin it to one build in `resolveRequest`.
 - Web routes load async, so a library only one screen uses is only proven by opening that screen.
 - Stop the dev server with `fuser -k <port>/tcp`, not `pkill -f <pattern>`: the pattern also
   matches the shell running the command and kills it.
+
+## 17. First in-app purchase
+
+- **iOS:** Apple reviews an app's first in-app purchase (and its first subscription) only together
+  with a new version. Before submitting the version that introduces it, check in App Store Connect
+  that the purchase has its review screenshot and is added to that version's "In-App Purchases and
+  Subscriptions" section. Otherwise the version goes live and nothing can be bought (Foliato 2.0.0).
+- **Google Play:** the product must be active before publishing.

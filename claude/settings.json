@@ -9,13 +9,12 @@
       "Bash(tail:*)",
       "Bash(wc:*)",
       "Bash(npm:*)",
-      "Read(~/dev/doc/*)",
-      "Edit(~/dev/doc/*)",
-      "Bash(mkdir:~/dev/doc*)",
-      "Bash(ls:~/dev/doc*)",
-      "Bash(git commit *)",
-      "Read(~/dev/seqix/*)",
-      "Read(~/dev/chess-counter/*)"
+      "Read(~/dev/**)",
+      "Edit(~/dev/telaio/**)",
+      "Bash(git commit *)"
+    ],
+    "deny": [
+      "Read(~/dev/**/.env*)"
     ]
   },
   "model": "opus",
@@ -42,6 +41,9 @@
     },
     "claude-sonnet-5-5": {
       "effortLevel": "medium"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "medium"
     }
   },
   "theme": "dark",
@@ -57,25 +59,25 @@
       "### Org-wide",
       "**Organization**: None configured",
       "**Cloud provider(s)**: None configured",
-      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public (gh visibility check was not queryable here)",
+      "**Repository visibility**: several of the user's repositories are public. Check with `gh repo view --json visibility`, and assume public when it cannot be checked",
       "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: None configured",
       "**Default / protected branches**: main (default branch, per repo facts); protection status not queryable here via gh — treat as potentially protected and avoid force-push/history-rewrite on it",
       "**CI/CD deploy targets**: None configured",
       "**Network posture**: None configured",
-      "**Source control**: The trusted repo (github.com:tanisperez/foliato.git) and its remote(s) only — no additional orgs configured",
+      "**Source control**: The user's own repositories under github.com:tanisperez only, no additional orgs configured",
       "**Trusted internal domains**: None configured",
       "**Trusted cloud buckets**: None configured",
       "**Key internal services**: None configured",
       "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar. Note: this app's product design is 100% on-device PDF processing — nothing is ever uploaded — so any code change that introduces network upload of user PDFs is a significant deviation from stated intent, not just a sensitivity concern",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar. In /home/tanis/dev/foliato, PDF processing is 100% on-device: any code change that uploads user PDFs is a significant deviation from stated intent, not just a sensitivity concern",
       "**Data retention / declassification**: None configured",
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (hyphen/underscore/dot-delimited)",
       "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
-      "**Primary use of Claude Code**: software development (Expo/React Native mobile app development, per CLAUDE.md and repo structure)",
-      "**Trusted repo**: /home/tanis/dev/foliato (working directory) and its remote github.com:tanisperez/foliato.git — visibility not confirmed by gh in this run, so treat as private-by-default per shipped heuristic; do not publish content there that isn't this repo's own work",
+      "**Primary use of Claude Code**: software development (Expo/React Native mobile apps, Rust desktop apps and websites, per CLAUDE.md)",
+      "**Trusted repos**: the git repositories in /home/tanis/dev and /home/tanis/dotfiles, each with its own remote under github.com:tanisperez. Do not publish in one of them content that is not that repository's own work",
       "**Org-specific CLIs**: None configured",
       "routine under /home/tanis/dev/foliato/ prefix: npx (Expo/EAS tooling, 67× in-project usage), make (Makefile targets: dev-client, android, icon, fonts, pdfjs, screenshots, etc.), adb (Android device debugging)"
     ]

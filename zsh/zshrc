@@ -42,7 +42,7 @@ idea() {
 }
 
 open() {
-  dolphin "$@" &
+  horreo "$@" &
 }
 
 ted() {

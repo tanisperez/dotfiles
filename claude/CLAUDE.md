@@ -82,11 +82,15 @@ Tienes permiso de lectura sobre todo `~/dev` sin preguntar, aunque no sea el dir
 
 Un proyecto nuevo se arranca reutilizando los patrones, la configuración y la estructura ya validados en `seqix`.
 
-## Apps de escritorio (Rust + telaio)
+## Vesper: apps de escritorio (Rust + telaio)
 
-Aplicaciones nativas de escritorio para Linux, Windows y macOS, en Rust con `gpui-kit` y `telaio`, el crate con el sistema de diseño y los componentes compartidos. Son independientes de las apps Expo: no mezcles sus convenciones.
+**Vesper** es el nombre del conjunto de mis aplicaciones de escritorio y, en el futuro, de un entorno de escritorio propio para Wayland en Rust, con estas apps como piezas principales. Cada app conserva su nombre. `telaio` es el framework: el crate con el sistema de diseño y los componentes compartidos.
 
-Proyectos actuales:
+Son aplicaciones nativas para Linux, Windows y macOS (algunas solo Linux y Windows), en Rust con `gpui-kit` y `telaio`. Son independientes de las apps Expo: no mezcles sus convenciones.
+
+Todo está en `~/dev/vesper`, que es una carpeta normal: cada proyecto de dentro tiene su propio repositorio de GitHub. Una app nueva se crea ahí.
+
+- `~/dev/vesper/telaio`: el crate compartido y su galería de componentes.
 - `~/dev/vesper/postino`: cliente HTTP, la implementación de referencia.
 - `~/dev/vesper/vano`: analizador de disco.
 - `~/dev/vesper/nastro`: reproductor de música con skins.
@@ -94,6 +98,10 @@ Proyectos actuales:
 - `~/dev/vesper/horreo`: explorador de archivos (Linux y Windows).
 - `~/dev/vesper/latexo`: monitor del sistema (Linux y Windows).
 - `~/dev/vesper/terminal`: emulador de terminal (`tterm`).
-- `~/dev/vesper/telaio`: el crate compartido y su galería de componentes.
+- `~/dev/vesper/hex`: editor hexadecimal.
+- `~/dev/vesper/ollada`: visor de imágenes.
+- `~/dev/vesper/fardo`: compresor y extractor de archivos (Linux y Windows).
+
+Para trabajar en varios repositorios a la vez, lee `~/dev/vesper/AGENTS.md`.
 
 Las reglas comunes están en `~/.claude/rust/RULES.md`, y el `AGENTS.md` de cada app las importa. Antes de escribir código de una app nueva, se diseña en un Artifact partiendo del sistema de diseño de telaio, y se arranca copiando el esqueleto de Postino (ver la sección 18 de esas reglas).

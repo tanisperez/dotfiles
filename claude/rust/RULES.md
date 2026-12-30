@@ -6,7 +6,7 @@ to that app (its domain, its crates, its decisions), and wins where the two diff
 are cited from the apps' docs: never renumber them.
 
 **Postino is the reference implementation.** When this file says "as in Postino", copy the file
-or the pattern from `~/dev/postino` and rename.
+or the pattern from `~/dev/vesper/postino` and rename.
 
 These apps are unrelated to the Expo mobile apps (`~/.claude/expo/RULES.md`). Do not mix the two
 sets of conventions.
@@ -165,7 +165,7 @@ subdirectory of `target/`, never in `/tmp` (a RAM tmpfs): a full gpui build take
 
 ## 6. telaio
 
-telaio (`~/dev/telaio`, <https://github.com/tanisperez/telaio>) is the kit every app is built on:
+telaio (`~/dev/vesper/telaio`, <https://github.com/tanisperez/telaio>) is the kit every app is built on:
 library crates and a gallery, released together with one version and one tag. Its README has the API
 and examples, its `AGENTS.md` the rules for changing it.
 

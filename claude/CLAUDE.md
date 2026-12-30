@@ -87,13 +87,13 @@ Un proyecto nuevo se arranca reutilizando los patrones, la configuración y la e
 Aplicaciones nativas de escritorio para Linux, Windows y macOS, en Rust con `gpui-kit` y `telaio`, el crate con el sistema de diseño y los componentes compartidos. Son independientes de las apps Expo: no mezcles sus convenciones.
 
 Proyectos actuales:
-- `~/dev/postino`: cliente HTTP, la implementación de referencia.
-- `~/dev/vano`: analizador de disco.
-- `~/dev/nastro`: reproductor de música con skins.
-- `~/dev/ted`: editor de texto.
-- `~/dev/horreo`: explorador de archivos (Linux y Windows).
-- `~/dev/latexo`: monitor del sistema (Linux y Windows).
-- `~/dev/terminal`: emulador de terminal (`tterm`).
-- `~/dev/telaio`: el crate compartido y su galería de componentes.
+- `~/dev/vesper/postino`: cliente HTTP, la implementación de referencia.
+- `~/dev/vesper/vano`: analizador de disco.
+- `~/dev/vesper/nastro`: reproductor de música con skins.
+- `~/dev/vesper/ted`: editor de texto.
+- `~/dev/vesper/horreo`: explorador de archivos (Linux y Windows).
+- `~/dev/vesper/latexo`: monitor del sistema (Linux y Windows).
+- `~/dev/vesper/terminal`: emulador de terminal (`tterm`).
+- `~/dev/vesper/telaio`: el crate compartido y su galería de componentes.
 
 Las reglas comunes están en `~/.claude/rust/RULES.md`, y el `AGENTS.md` de cada app las importa. Antes de escribir código de una app nueva, se diseña en un Artifact partiendo del sistema de diseño de telaio, y se arranca copiando el esqueleto de Postino (ver la sección 18 de esas reglas).
